@@ -40,6 +40,8 @@
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      max-width: 100%;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
       background: radial-gradient(circle at 50% 18%, var(--bg-secondary) 0%, var(--bg-primary) 65%);
       color: var(--text-main);
@@ -48,6 +50,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      position: relative;
     }
 
     /* Ambient floating glow */
@@ -67,30 +70,37 @@
       z-index: 0;
     }
 
-    /* School Vector Art Background (only visible on Teacher Profile slide) */
-    .school-vector-bg {
+    /* Actual School Photo Background (only visible on Teacher Profile slide) */
+    .school-photo-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       pointer-events: none;
       opacity: 0;
-      transform: scale(1.04) translateY(18px);
+      transform: scale(1.04);
       transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
       overflow: hidden;
     }
 
-    .school-vector-bg.active {
+    .school-photo-bg.active {
       opacity: 1;
-      transform: scale(1) translateY(0);
+      transform: scale(1);
+    }
+
+    .school-photo-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+      opacity: 0.22;
+      filter: saturate(0.85) contrast(1.05);
     }
 
     /* 3D Rotating Carousel Stage */
     .carousel-stage {
       position: relative;
       width: 100%;
+      max-width: 100vw;
       height: 410px;
       perspective: 1200px;
       display: flex;
@@ -99,6 +109,7 @@
       touch-action: pan-y;
       cursor: grab;
       z-index: 10;
+      overflow: hidden;
     }
 
     .carousel-stage:active {
@@ -165,7 +176,6 @@
         0 14px 30px rgba(0, 0, 0, 0.16),
         0 2px 6px rgba(0, 0, 0, 0.08);
       background: #e5e7eb;
-      /* When using a transparent cutout PNG (teacher.png), drop-shadow creates an exact die-cut sticker outline */
       filter: drop-shadow(0 0 0 #fff) drop-shadow(0 10px 18px rgba(0,0,0,0.14));
       transition: transform 0.4s ease;
     }
@@ -189,7 +199,6 @@
       overflow: hidden;
     }
 
-    /* Halftone dot texture overlay */
     .halftone-sticker::before {
       content: "";
       position: absolute;
@@ -242,7 +251,8 @@
       overflow-x: auto;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
-      max-width: 96vw;
+      width: auto;
+      max-width: calc(100vw - 24px);
     }
 
     .liquid-glass-nav::-webkit-scrollbar {
@@ -309,7 +319,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Toast message box (no alert) */
+    /* Toast message box */
     #toast {
       position: fixed;
       bottom: 24px;
@@ -338,54 +348,9 @@
   <!-- Ambient Background Glow -->
   <div class="ambient-orb" id="ambientOrb"></div>
 
-  <!-- Vector Art of S.K. Sg. Bayan School (Visible ONLY on Teacher Profile) -->
-  <div class="school-vector-bg active" id="schoolVectorBg" aria-hidden="true">
-    <svg viewBox="0 0 1200 620" class="w-full h-full object-cover opacity-20 md:opacity-25" preserveAspectRatio="xMidYMax slice">
-      <!-- Soft stylized clouds -->
-      <path d="M120 140 Q150 95 210 110 Q260 65 330 105 Q380 100 390 145 Z" fill="#0071E3" opacity="0.18"/>
-      <path d="M760 120 Q800 75 870 95 Q925 50 1005 90 Q1060 95 1070 135 Z" fill="#0071E3" opacity="0.15"/>
-      <!-- Trees behind school -->
-      <circle cx="110" cy="315" r="55" fill="#1D4ED8" opacity="0.22"/>
-      <circle cx="165" cy="295" r="45" fill="#2563EB" opacity="0.18"/>
-      <circle cx="715" cy="285" r="42" fill="#1D4ED8" opacity="0.2"/>
-      <circle cx="1010" cy="300" r="50" fill="#2563EB" opacity="0.16"/>
-      <rect x="0" y="425" width="1200" height="195" fill="url(#fieldGrad)"/>
-      <defs>
-        <linearGradient id="fieldGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.14"/>
-          <stop offset="100%" stop-color="#0A2540" stop-opacity="0.06"/>
-        </linearGradient>
-      </defs>
-      <!-- Flagpoles -->
-      <line x1="175" y1="220" x2="175" y2="425" stroke="#0A2540" stroke-width="3" opacity="0.45"/>
-      <line x1="205" y1="240" x2="205" y2="425" stroke="#0A2540" stroke-width="3" opacity="0.45"/>
-      <path d="M175 224 L212 232 L175 244 Z" fill="#EF4444" opacity="0.45"/>
-      <path d="M205 244 L235 250 L205 260 Z" fill="#F59E0B" opacity="0.45"/>
-      <!-- Main long red-roof school block (inspired by S.K. Sg. Bayan photo) -->
-      <polygon points="30,335 75,305 885,305 915,335" fill="#B91C1C" opacity="0.32"/>
-      <rect x="55" y="335" width="840" height="90" rx="4" fill="#FFFFFF" stroke="#0A2540" stroke-width="2" opacity="0.55"/>
-      <!-- Elevated stilt verandah center section -->
-      <rect x="440" y="340" width="290" height="44" fill="#F59E0B" opacity="0.24"/>
-      <rect x="440" y="384" width="290" height="41" fill="#0A2540" opacity="0.12"/>
-      <!-- Classroom windows & pillars -->
-      <g fill="#0A2540" opacity="0.22">
-        <rect x="85" y="352" width="42" height="32" rx="2"/>
-        <rect x="145" y="352" width="42" height="32" rx="2"/>
-        <rect x="245" y="352" width="42" height="32" rx="2"/>
-        <rect x="305" y="352" width="42" height="32" rx="2"/>
-        <rect x="365" y="352" width="42" height="32" rx="2"/>
-        <rect x="755" y="352" width="42" height="32" rx="2"/>
-        <rect x="815" y="352" width="42" height="32" rx="2"/>
-      </g>
-      <!-- Verandah railing -->
-      <line x1="440" y1="366" x2="730" y2="366" stroke="#EA580C" stroke-width="3" opacity="0.38"/>
-      <line x1="440" y1="376" x2="730" y2="376" stroke="#EA580C" stroke-width="2" opacity="0.32"/>
-      <!-- Right yellow annex building -->
-      <polygon points="965,345 1005,318 1175,318 1195,345" fill="#64748B" opacity="0.32"/>
-      <rect x="980" y="345" width="205" height="80" fill="#FACC15" stroke="#0A2540" stroke-width="2" opacity="0.28"/>
-      <rect x="1020" y="362" width="38" height="28" rx="2" fill="#0A2540" opacity="0.28"/>
-      <rect x="1095" y="362" width="38" height="28" rx="2" fill="#0A2540" opacity="0.28"/>
-    </svg>
+  <!-- Actual School Photo Background (Visible ONLY on Teacher Profile) -->
+  <div class="school-photo-bg active" id="schoolPhotoBg" aria-hidden="true">
+    <img src="./school.jpg" alt="" onerror="this.style.display='none'" />
   </div>
 
   <!-- Top Header -->
@@ -409,14 +374,11 @@
       <button id="installBtn" class="hidden text-xs font-semibold px-3.5 py-2 rounded-full bg-white/80 hover:bg-white text-slate-800 shadow-sm border border-white transition">
         Install App
       </button>
-      <span class="text-[11px] font-semibold px-3 py-1.5 rounded-full bg-white/70 backdrop-blur-md border border-white/80 text-slate-700 shadow-sm">
-        PdP 2026
-      </span>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 pt-3 pb-10 flex flex-col items-center">
+  <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 pt-3 pb-10 flex flex-col items-center overflow-x-hidden">
     <!-- Hero Subtitle -->
     <div class="text-center mb-1">
       <span id="sectionBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/75 backdrop-blur-md border border-white/90 text-slate-700 shadow-sm transition-all">
@@ -450,9 +412,9 @@
         <h2 id="descTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mb-2">
           Teacher Profile
         </h2>
-        <p id="descText" class="text-sm sm:text-base text-slate-600 leading-relaxed mb-5">
-          Dedicated educator at S.K. Sg. Bayan, Mukah. Committed to creating engaging, student-centered learning experiences.
-        </p>
+        <div id="descText" class="text-sm sm:text-base text-slate-600 leading-relaxed mb-5">
+          <!-- Description injected dynamically -->
+        </div>
 
         <div id="ctaContainer" class="flex items-center justify-center gap-3 flex-wrap">
           <!-- CTA Button injected dynamically -->
@@ -461,9 +423,9 @@
     </section>
   </main>
 
-  <!-- Dynamic Theme Footer (Matches element theme, distinct shade) -->
-  <footer class="dynamic-footer relative z-10 w-full px-6 py-8">
-    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+  <!-- Dynamic Theme Footer (Logo + Teacher Name only) -->
+  <footer class="dynamic-footer relative z-10 w-full px-6 py-7">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
       <div class="flex items-center gap-3">
         <img
           src="./logo.png"
@@ -471,13 +433,10 @@
           class="w-10 h-10 object-contain bg-white rounded-xl p-1 shadow"
           onerror="this.src='https://placehold.co/60x60/FFFFFF/0A2540?text=SK'"
         />
-        <div>
-          <p class="text-sm font-bold tracking-tight text-white">S.K. Sg. Bayan, Mukah (YBA 3410)</p>
-          <p class="text-xs opacity-75">Berilmu Ke Arah Kecemerlangan · Official PdP Web App</p>
-        </div>
+        <p class="text-sm font-bold tracking-tight text-white">Dzul Hamizan bin Mohamad Shadon</p>
       </div>
       <div class="text-xs opacity-75">
-        © 2026 Mr. Dzul Hamizan · All Rights Reserved
+        © 2026 Mr. Dzul Hamizan
       </div>
     </div>
   </footer>
@@ -486,24 +445,23 @@
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    // Complete dataset for all 8 elements in exact requested order
     const ITEMS = [
       {
         id: 'profile',
         shortTab: 'Profile',
         title: 'Teacher Profile',
-        subtitle: 'Mr. Dzul Hamizan · Educator',
+        subtitle: 'English Teacher',
         description: `
           <ul class="inline-block text-left space-y-2 text-slate-700 font-medium">
             <li>• <span class="font-bold text-slate-900">Name:</span> Dzul Hamizan bin Mohamad Shadon</li>
             <li>• <span class="font-bold text-slate-900">School:</span> SK Sungai Bayan, Mukah</li>
             <li>• <span class="font-bold text-slate-900">School Code:</span> YBA 3410</li>
-            <li>• <span class="font-bold text-slate-900">Role:</span> Subject Teacher · PdP 2026</li>
+            <li>• English Teacher</li>
           </ul>
         `,
         isProfile: true,
         link: null,
-        ctaText: 'View School Details',
+        ctaText: '',
         theme: {
           bgPrimary: '#F1F5FB',
           bgSecondary: '#D8E7FA',
@@ -516,7 +474,7 @@
           { label: 'EDU PRO', bg: '#FFE66D', color: '#1E293B' },
           { label: '★ YBA 3410', bg: '#4ECDC4', color: '#0F172A' },
           { label: 'MUKAH', bg: '#FF6B6B', color: '#FFFFFF' },
-          { label: '2026 PdP', bg: '#A5B4FC', color: '#1E1B4B' }
+          { label: 'ENGLISH', bg: '#A5B4FC', color: '#1E1B4B' }
         ]
       },
       {
@@ -689,7 +647,7 @@
     const tabNav = document.getElementById('tabNav');
     const dotsWrap = document.getElementById('indicatorDots');
     const stage = document.getElementById('carouselStage');
-    const schoolVectorBg = document.getElementById('schoolVectorBg');
+    const schoolPhotoBg = document.getElementById('schoolPhotoBg');
     const descPanel = document.getElementById('descPanel');
     const descTitle = document.getElementById('descTitle');
     const descText = document.getElementById('descText');
@@ -704,22 +662,18 @@
       setTimeout(() => t.classList.remove('show'), 2600);
     }
 
-    // Build Cards, Tabs & Dots
     function initUI() {
       ITEMS.forEach((item, i) => {
-        // Card
         const card = document.createElement('div');
         card.className = 'carousel-card';
         card.dataset.index = i;
 
-        // 4 Die-cut Halftone Stickers
         const stickersHTML = item.stickers.map((s, sIdx) => `
           <div class="halftone-sticker sticker-${sIdx + 1}" style="background:${s.bg}; color:${s.color};">
             <span>${s.label}</span>
           </div>
         `).join('');
 
-        // Card Inner Content
         let innerHTML = '';
         if (item.isProfile) {
           innerHTML = `
@@ -753,14 +707,12 @@
         });
         track.appendChild(card);
 
-        // Liquid Glass Tab Pill
         const tab = document.createElement('button');
         tab.className = 'tab-pill';
         tab.textContent = item.shortTab;
         tab.addEventListener('click', () => goTo(i));
         tabNav.appendChild(tab);
 
-        // Dot
         const dot = document.createElement('button');
         dot.className = 'h-1.5 rounded-full transition-all duration-300';
         dot.setAttribute('aria-label', `Go to ${item.title}`);
@@ -788,18 +740,17 @@
       metaTheme.setAttribute('content', activeItem.theme.footerBg);
       sectionBadge.textContent = activeItem.theme.badge;
 
-      // 2. Toggle School Vector Art strictly for Teacher Profile
+      // 2. Toggle School Photo strictly for Teacher Profile
       if (activeItem.isProfile) {
-        schoolVectorBg.classList.add('active');
+        schoolPhotoBg.classList.add('active');
       } else {
-        schoolVectorBg.classList.remove('active');
+        schoolPhotoBg.classList.remove('active');
       }
 
       // 3. Position cards in a smooth 3D revolving ring
       const cards = track.querySelectorAll('.carousel-card');
       cards.forEach((card, i) => {
         let diff = i - currentIndex;
-        // Shortest circular path
         if (diff > total / 2) diff -= total;
         if (diff < -total / 2) diff += total;
 
@@ -832,13 +783,14 @@
         }
       });
 
-      // 4. Update Liquid Glass Tabs & Auto-scroll active tab into view
+      // 4. Scroll ONLY the nav bar horizontally (prevents shifting the entire page on mobile!)
       const tabs = tabNav.querySelectorAll('.tab-pill');
       tabs.forEach((tab, i) => {
         const isAct = i === currentIndex;
         tab.classList.toggle('active', isAct);
         if (isAct) {
-          tab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          const scrollLeft = tab.offsetLeft - (tabNav.clientWidth / 2) + (tab.clientWidth / 2);
+          tabNav.scrollTo({ left: scrollLeft, behavior: 'smooth' });
         }
       });
 
@@ -858,7 +810,7 @@
 
       // 6. Update Description & CTA
       descPanel.classList.remove('desc-fade');
-      void descPanel.offsetWidth; // trigger reflow
+      void descPanel.offsetWidth;
       descTitle.textContent = activeItem.title;
       descText.innerHTML = activeItem.description;
 
@@ -874,12 +826,8 @@
         `;
       } else {
         ctaContainer.innerHTML = `
-          <button onclick="showToast('S.K. Sg. Bayan, Mukah · School Code: YBA 3410')"
-                  class="apple-btn inline-flex items-center gap-2 px-6 py-3 text-sm">
-            <span>${activeItem.ctaText}</span>
-          </button>
           <button onclick="goTo(1)"
-                  class="inline-flex items-center gap-1.5 px-5 py-3 text-sm font-semibold rounded-full bg-slate-900/5 hover:bg-slate-900/10 text-slate-800 transition">
+                  class="apple-btn inline-flex items-center gap-1.5 px-6 py-3 text-sm">
             Explore DSKP →
           </button>
         `;
@@ -887,7 +835,7 @@
       descPanel.classList.add('desc-fade');
     }
 
-    // Smooth Touch & Mouse Swipe Controls (NO auto-rotation)
+    // Smooth Touch & Mouse Swipe Controls
     let startX = 0;
     let isDragging = false;
 
@@ -911,20 +859,17 @@
     stage.addEventListener('mousedown', e => handleStart(e.clientX));
     window.addEventListener('mouseup', e => handleEnd(e.clientX));
 
-    // Keyboard arrow support
     window.addEventListener('keydown', e => {
       if (e.key === 'ArrowRight') goTo(currentIndex + 1);
       if (e.key === 'ArrowLeft') goTo(currentIndex - 1);
     });
 
-    // Register Service Worker for PWA
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
 
-    // Custom PWA Install Prompt
     let deferredPrompt;
     const installBtn = document.getElementById('installBtn');
     window.addEventListener('beforeinstallprompt', e => {
