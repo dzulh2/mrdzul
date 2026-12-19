@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mr. Dzul Hamizan | Teaching & Learning Portal</title>
+  <meta name="description" content="Official Individual PdP Portal for Mr. Dzul Hamizan - S.K. Sg. Bayan, Mukah (YBA 3410)." />
+  <meta name="theme-color" content="#0A2540" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mr. Dzul PdP" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./logo.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    :root {
+      --bg-primary: #F2F5FA;
+      --bg-secondary: #DCE6F7;
+      --accent: #0071E3;
+      --accent-soft: #E5F1FD;
+      --footer-bg: #0D1B2A;
+      --footer-text: #E2E8F0;
+      --text-main: #1D1D1F;
+      --text-muted: #6E6E73;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+      background: radial-gradient(circle at 50% 18%, var(--bg-secondary) 0%, var(--bg-primary) 65%);
+      color: var(--text-main);
+      overflow-x: hidden;
+      transition: background 0.75s cubic-bezier(0.22, 1, 0.36, 1), color 0.5s ease;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Ambient floating glow */
+    .ambient-orb {
+      position: fixed;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140vw;
+      height: 55vh;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+      opacity: 0.14;
+      pointer-events: none;
+      filter: blur(70px);
+      transition: background 0.8s ease;
+      z-index: 0;
+    }
+
+    /* School Vector Art Background (only visible on Teacher Profile slide) */
+    .school-vector-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(1.04) translateY(18px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .school-vector-bg.active {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    /* 3D Rotating Carousel Stage */
+    .carousel-stage {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      perspective: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: pan-y;
+      cursor: grab;
+      z-index: 10;
+    }
+
+    .carousel-stage:active {
+      cursor: grabbing;
+    }
+
+    .carousel-track {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .carousel-card {
+      position: absolute;
+      width: 280px;
+      max-width: 78vw;
+      height: 360px;
+      border-radius: 32px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 24px 54px -18px rgba(0, 0, 0, 0.16), 0 4px 14px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.55s ease,
+                  box-shadow 0.55s ease,
+                  filter 0.55s ease;
+      will-change: transform, opacity;
+      overflow: visible;
+    }
+
+    .carousel-card.is-center {
+      box-shadow: 0 32px 68px -18px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(255,255,255,0.95);
+    }
+
+    /* Teacher sticker cutout style with crisp white border */
+    .teacher-sticker-wrap {
+      position: relative;
+      width: 185px;
+      height: 215px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin-top: -12px;
+    }
+
+    .teacher-sticker {
+      width: 176px;
+      height: 208px;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 42% 42% 28px 28px;
+      border: 6px solid #ffffff;
+      box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.16),
+        0 2px 6px rgba(0, 0, 0, 0.08);
+      background: #e5e7eb;
+      /* When using a transparent cutout PNG (teacher.png), drop-shadow creates an exact die-cut sticker outline */
+      filter: drop-shadow(0 0 0 #fff) drop-shadow(0 10px 18px rgba(0,0,0,0.14));
+      transition: transform 0.4s ease;
+    }
+
+    /* 4 Die-Cut Halftone Stickers (Apple Education Store vibe) */
+    .halftone-sticker {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3.5px solid #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.13);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.6) rotate(0deg);
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease;
+      z-index: 15;
+      overflow: hidden;
+    }
+
+    /* Halftone dot texture overlay */
+    .halftone-sticker::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(0,0,0,0.18) 1.2px, transparent 1.2px);
+      background-size: 5px 5px;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .halftone-sticker > span {
+      position: relative;
+      z-index: 2;
+      font-size: 11px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .carousel-card.is-center .halftone-sticker {
+      opacity: 1;
+    }
+
+    .carousel-card.is-center .sticker-1 { transform: scale(1) rotate(-9deg) translate(-12px, -8px); top: 14px; left: -16px; transition-delay: 0.08s; }
+    .carousel-card.is-center .sticker-2 { transform: scale(1) rotate(8deg) translate(12px, -6px); top: 22px; right: -18px; transition-delay: 0.14s; }
+    .carousel-card.is-center .sticker-3 { transform: scale(1) rotate(-7deg) translate(-14px, 8px); bottom: 38px; left: -18px; transition-delay: 0.2s; }
+    .carousel-card.is-center .sticker-4 { transform: scale(1) rotate(10deg) translate(14px, 10px); bottom: 26px; right: -16px; transition-delay: 0.26s; }
+
+    .sticker-1 { top: 14px; left: -16px; }
+    .sticker-2 { top: 22px; right: -18px; }
+    .sticker-3 { bottom: 38px; left: -18px; }
+    .sticker-4 { bottom: 26px; right: -16px; }
+
+    /* Liquid Glass Tab Panel */
+    .liquid-glass-nav {
+      background: rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        0 12px 32px -8px rgba(0, 0, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+      border-radius: 9999px;
+      padding: 6px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      max-width: 96vw;
+    }
+
+    .liquid-glass-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-pill {
+      position: relative;
+      padding: 9px 15px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      white-space: nowrap;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      flex-shrink: 0;
+    }
+
+    .tab-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 6px 16px -4px var(--accent);
+    }
+
+    /* Footer theme follows element but distinct shade */
+    .dynamic-footer {
+      background: var(--footer-bg);
+      color: var(--footer-text);
+      transition: background 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      border-top-left-radius: 32px;
+      border-top-right-radius: 32px;
+      margin-top: auto;
+    }
+
+    /* Action CTA Button */
+    .apple-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 9999px;
+      font-weight: 600;
+      box-shadow: 0 10px 24px -6px rgba(0,0,0,0.22);
+      transition: transform 0.25s ease, filter 0.25s ease, background 0.5s ease;
+    }
+
+    .apple-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .apple-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Description transition */
+    .desc-fade {
+      animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Toast message box (no alert) */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      opacity: 0;
+      z-index: 100;
+      pointer-events: none;
+    }
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Background Glow -->
+  <div class="ambient-orb" id="ambientOrb"></div>
+
+  <!-- Vector Art of S.K. Sg. Bayan School (Visible ONLY on Teacher Profile) -->
+  <div class="school-vector-bg active" id="schoolVectorBg" aria-hidden="true">
+    <svg viewBox="0 0 1200 620" class="w-full h-full object-cover opacity-20 md:opacity-25" preserveAspectRatio="xMidYMax slice">
+      <!-- Soft stylized clouds -->
+      <path d="M120 140 Q150 95 210 110 Q260 65 330 105 Q380 100 390 145 Z" fill="#0071E3" opacity="0.18"/>
+      <path d="M760 120 Q800 75 870 95 Q925 50 1005 90 Q1060 95 1070 135 Z" fill="#0071E3" opacity="0.15"/>
+      <!-- Trees behind school -->
+      <circle cx="110" cy="315" r="55" fill="#1D4ED8" opacity="0.22"/>
+      <circle cx="165" cy="295" r="45" fill="#2563EB" opacity="0.18"/>
+      <circle cx="715" cy="285" r="42" fill="#1D4ED8" opacity="0.2"/>
+      <circle cx="1010" cy="300" r="50" fill="#2563EB" opacity="0.16"/>
+      <rect x="0" y="425" width="1200" height="195" fill="url(#fieldGrad)"/>
+      <defs>
+        <linearGradient id="fieldGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.14"/>
+          <stop offset="100%" stop-color="#0A2540" stop-opacity="0.06"/>
+        </linearGradient>
+      </defs>
+      <!-- Flagpoles -->
+      <line x1="175" y1="220" x2="175" y2="425" stroke="#0A2540" stroke-width="3" opacity="0.45"/>
+      <line x1="205" y1="240" x2="205" y2="425" stroke="#0A2540" stroke-width="3" opacity="0.45"/>
+      <path d="M175 224 L212 232 L175 244 Z" fill="#EF4444" opacity="0.45"/>
+      <path d="M205 244 L235 250 L205 260 Z" fill="#F59E0B" opacity="0.45"/>
+      <!-- Main long red-roof school block (inspired by S.K. Sg. Bayan photo) -->
+      <polygon points="30,335 75,305 885,305 915,335" fill="#B91C1C" opacity="0.32"/>
+      <rect x="55" y="335" width="840" height="90" rx="4" fill="#FFFFFF" stroke="#0A2540" stroke-width="2" opacity="0.55"/>
+      <!-- Elevated stilt verandah center section -->
+      <rect x="440" y="340" width="290" height="44" fill="#F59E0B" opacity="0.24"/>
+      <rect x="440" y="384" width="290" height="41" fill="#0A2540" opacity="0.12"/>
+      <!-- Classroom windows & pillars -->
+      <g fill="#0A2540" opacity="0.22">
+        <rect x="85" y="352" width="42" height="32" rx="2"/>
+        <rect x="145" y="352" width="42" height="32" rx="2"/>
+        <rect x="245" y="352" width="42" height="32" rx="2"/>
+        <rect x="305" y="352" width="42" height="32" rx="2"/>
+        <rect x="365" y="352" width="42" height="32" rx="2"/>
+        <rect x="755" y="352" width="42" height="32" rx="2"/>
+        <rect x="815" y="352" width="42" height="32" rx="2"/>
+      </g>
+      <!-- Verandah railing -->
+      <line x1="440" y1="366" x2="730" y2="366" stroke="#EA580C" stroke-width="3" opacity="0.38"/>
+      <line x1="440" y1="376" x2="730" y2="376" stroke="#EA580C" stroke-width="2" opacity="0.32"/>
+      <!-- Right yellow annex building -->
+      <polygon points="965,345 1005,318 1175,318 1195,345" fill="#64748B" opacity="0.32"/>
+      <rect x="980" y="345" width="205" height="80" fill="#FACC15" stroke="#0A2540" stroke-width="2" opacity="0.28"/>
+      <rect x="1020" y="362" width="38" height="28" rx="2" fill="#0A2540" opacity="0.28"/>
+      <rect x="1095" y="362" width="38" height="28" rx="2" fill="#0A2540" opacity="0.28"/>
+    </svg>
+  </div>
+
+  <!-- Top Header -->
+  <header class="relative z-20 w-full max-w-5xl mx-auto px-5 pt-5 pb-2 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-2xl bg-white/80 backdrop-blur-md shadow-sm border border-white flex items-center justify-center p-1 overflow-hidden">
+        <img
+          src="./logo.png"
+          alt="S.K. Sg. Bayan Logo"
+          class="w-full h-full object-contain"
+          onerror="this.src='https://placehold.co/80x80/0071E3/FFFFFF?text=SK'"
+        />
+      </div>
+      <div>
+        <div class="text-sm font-bold tracking-tight text-slate-900 leading-tight">Mr. Dzul Hamizan</div>
+        <div class="text-[11px] font-medium text-slate-500 tracking-wide">S.K. Sg. Bayan · Mukah (YBA 3410)</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="installBtn" class="hidden text-xs font-semibold px-3.5 py-2 rounded-full bg-white/80 hover:bg-white text-slate-800 shadow-sm border border-white transition">
+        Install App
+      </button>
+      <span class="text-[11px] font-semibold px-3 py-1.5 rounded-full bg-white/70 backdrop-blur-md border border-white/80 text-slate-700 shadow-sm">
+        PdP 2026
+      </span>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 pt-3 pb-10 flex flex-col items-center">
+    <!-- Hero Subtitle -->
+    <div class="text-center mb-1">
+      <span id="sectionBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/75 backdrop-blur-md border border-white/90 text-slate-700 shadow-sm transition-all">
+        01 / 08 · Official Portal
+      </span>
+    </div>
+
+    <!-- 3D Manual Swipe Carousel -->
+    <section class="carousel-stage" id="carouselStage" aria-label="Teaching & Learning Navigation Carousel">
+      <div class="carousel-track" id="carouselTrack">
+        <!-- Cards injected by JS -->
+      </div>
+    </section>
+
+    <!-- Slide Indicator Dots + Swipe Hint -->
+    <div class="flex flex-col items-center gap-2 -mt-2 mb-5">
+      <div class="flex items-center gap-1.5" id="indicatorDots"></div>
+      <div class="text-[11px] font-medium text-slate-500 flex items-center gap-1">
+        <span>←</span> Swipe or tap tabs below <span>→</span>
+      </div>
+    </div>
+
+    <!-- Liquid Glass Tab Panel -->
+    <nav class="liquid-glass-nav mb-6" id="tabNav" aria-label="Section Tabs">
+      <!-- Tabs injected by JS -->
+    </nav>
+
+    <!-- Dynamic Description Card Below Carousel -->
+    <section class="w-full max-w-xl mx-auto px-2">
+      <div id="descPanel" class="bg-white/78 backdrop-blur-xl rounded-[28px] p-6 sm:p-7 border border-white/90 shadow-lg text-center transition-all">
+        <h2 id="descTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mb-2">
+          Teacher Profile
+        </h2>
+        <p id="descText" class="text-sm sm:text-base text-slate-600 leading-relaxed mb-5">
+          Dedicated educator at S.K. Sg. Bayan, Mukah. Committed to creating engaging, student-centered learning experiences.
+        </p>
+
+        <div id="ctaContainer" class="flex items-center justify-center gap-3 flex-wrap">
+          <!-- CTA Button injected dynamically -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dynamic Theme Footer (Matches element theme, distinct shade) -->
+  <footer class="dynamic-footer relative z-10 w-full px-6 py-8">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div class="flex items-center gap-3">
+        <img
+          src="./logo.png"
+          alt="School Emblem"
+          class="w-10 h-10 object-contain bg-white rounded-xl p-1 shadow"
+          onerror="this.src='https://placehold.co/60x60/FFFFFF/0A2540?text=SK'"
+        />
+        <div>
+          <p class="text-sm font-bold tracking-tight text-white">S.K. Sg. Bayan, Mukah (YBA 3410)</p>
+          <p class="text-xs opacity-75">Berilmu Ke Arah Kecemerlangan · Official PdP Web App</p>
+        </div>
+      </div>
+      <div class="text-xs opacity-75">
+        © 2026 Mr. Dzul Hamizan · All Rights Reserved
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Message Box -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Complete dataset for all 8 elements in exact requested order
+    const ITEMS = [
+      {
+        id: 'profile',
+        shortTab: 'Profile',
+        title: 'Teacher Profile',
+        subtitle: 'Mr. Dzul Hamizan · Educator',
+        description: `
+          <ul class="inline-block text-left space-y-2 text-slate-700 font-medium">
+            <li>• <span class="font-bold text-slate-900">Name:</span> Dzul Hamizan bin Mohamad Shadon</li>
+            <li>• <span class="font-bold text-slate-900">School:</span> SK Sungai Bayan, Mukah</li>
+            <li>• <span class="font-bold text-slate-900">School Code:</span> YBA 3410</li>
+            <li>• <span class="font-bold text-slate-900">Role:</span> Subject Teacher · PdP 2026</li>
+          </ul>
+        `,
+        isProfile: true,
+        link: null,
+        ctaText: 'View School Details',
+        theme: {
+          bgPrimary: '#F1F5FB',
+          bgSecondary: '#D8E7FA',
+          accent: '#0071E3',
+          footerBg: '#0B1E36',
+          badge: '01 / 08 · Official Portal'
+        },
+        iconSVG: null,
+        stickers: [
+          { label: 'EDU PRO', bg: '#FFE66D', color: '#1E293B' },
+          { label: '★ YBA 3410', bg: '#4ECDC4', color: '#0F172A' },
+          { label: 'MUKAH', bg: '#FF6B6B', color: '#FFFFFF' },
+          { label: '2026 PdP', bg: '#A5B4FC', color: '#1E1B4B' }
+        ]
+      },
+      {
+        id: 'dskp',
+        shortTab: 'DSKP',
+        title: 'DSKP',
+        subtitle: 'Curriculum Standards',
+        description: 'Dokumen Standard Kurikulum dan Pentaksiran (DSKP). Access official content standards, learning standards, and performance benchmarks organized cleanly in Google Drive.',
+        link: 'https://drive.google.com/drive/folders/1zM8I3e4q47ltym-a1WVgTuhNZk-J369b?usp=drive_link',
+        ctaText: 'Open DSKP Folder',
+        theme: {
+          bgPrimary: '#F2FBF6',
+          bgSecondary: '#D1F3DF',
+          accent: '#059669',
+          footerBg: '#062C22',
+          badge: '02 / 08 · Curriculum'
+        },
+        iconSVG: `<svg class="w-20 h-20 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>`,
+        stickers: [
+          { label: 'KSSR', bg: '#6EE7B7', color: '#064E3B' },
+          { label: 'STANDARD', bg: '#FDE047', color: '#422006' },
+          { label: '✓ OFFICIAL', bg: '#34D399', color: '#022C22' },
+          { label: 'GUIDE', bg: '#BAE6FD', color: '#0C4A6E' }
+        ]
+      },
+      {
+        id: 'rpt',
+        shortTab: 'RPT',
+        title: 'RPT',
+        subtitle: 'Annual Lesson Plan',
+        description: 'Rancangan Pengajaran Tahunan (RPT). View the structured yearly teaching roadmap aligning topics, academic weeks, and mastery milestones throughout the school year.',
+        link: 'https://drive.google.com/drive/folders/1q9Ck28eGxYCsJg3-6A2LBkoX4_X6xODv?usp=drive_link',
+        ctaText: 'Open RPT Folder',
+        theme: {
+          bgPrimary: '#F7F3FF',
+          bgSecondary: '#E6DAFF',
+          accent: '#7C3AED',
+          footerBg: '#1E1138',
+          badge: '03 / 08 · Annual Plan'
+        },
+        iconSVG: `<svg class="w-20 h-20 text-violet-600" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`,
+        stickers: [
+          { label: 'YEARLY', bg: '#DDD6FE', color: '#4C1D95' },
+          { label: '42 WEEKS', bg: '#FBCFE8', color: '#831843' },
+          { label: 'MAPPED', bg: '#FDE68A', color: '#78350F' },
+          { label: '2026', bg: '#C4B5FD', color: '#2E1065' }
+        ]
+      },
+      {
+        id: 'rph',
+        shortTab: 'RPH',
+        title: 'RPH',
+        subtitle: 'Daily Lesson Plan',
+        description: 'Rancangan Pengajaran Harian (RPH). Comprehensive daily teaching plans detailing learning objectives, classroom activities, teaching aids, and post-lesson reflections.',
+        link: 'https://drive.google.com/drive/folders/13avXptJOwGclNik8n2im_pCTw4KaCK83?usp=drive_link',
+        ctaText: 'Open RPH Folder',
+        theme: {
+          bgPrimary: '#FFF7F2',
+          bgSecondary: '#FFE1CE',
+          accent: '#EA580C',
+          footerBg: '#361606',
+          badge: '04 / 08 · Daily Plan'
+        },
+        iconSVG: `<svg class="w-20 h-20 text-orange-600" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>`,
+        stickers: [
+          { label: 'DAILY', bg: '#FDBA74', color: '#431407' },
+          { label: 'OBJECTIVE', bg: '#FEF08A', color: '#422006' },
+          { label: 'REFLECT', bg: '#FCA5A5', color: '#450A0A' },
+          { label: 'READY', bg: '#A7F3D0', color: '#064E3B' }
+        ]
+      },
+      {
+        id: 'schedule',
+        shortTab: 'Schedule',
+        title: 'Class Schedule',
+        subtitle: 'Timetable & Sessions',
+        description: 'Weekly personal teaching timetable displaying subject allocations, class slots, and instructional hours for quick reference by parents, administrators, and students.',
+        link: 'https://drive.google.com/drive/folders/12lClBUwphIqu_s7wToFOifuSAU66klJk?usp=drive_link',
+        ctaText: 'Open Class Schedule',
+        theme: {
+          bgPrimary: '#F0FDFA',
+          bgSecondary: '#CCFBF1',
+          accent: '#0D9488',
+          footerBg: '#092B29',
+          badge: '05 / 08 · Timetable'
+        },
+        iconSVG: `<svg class="w-20 h-20 text-teal-600" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+        stickers: [
+          { label: 'MON–FRI', bg: '#99F6E4', color: '#134E4A' },
+          { label: 'ON TIME', bg: '#FDE047', color: '#422006' },
+          { label: 'WEEKLY', bg: '#BAE6FD', color: '#0C4A6E' },
+          { label: 'SLOTS', bg: '#FBCFE8', color: '#831843' }
+        ]
+      },
+      {
+        id: 'students',
+        shortTab: 'Classes',
+        title: 'Classes & Students',
+        subtitle: 'Student Roster',
+        description: 'Official directory of assigned classes and enrolled students taught by Mr. Dzul Hamizan, neatly organized for attendance, grouping, and academic tracking.',
+        link: 'https://drive.google.com/drive/folders/114Hgda621yC1S72v9CL-DXx-BMfvOHJn?usp=drive_link',
+        ctaText: 'Open Student Roster',
+        theme: {
+          bgPrimary: '#FFF1F5',
+          bgSecondary: '#FFD6E2',
+          accent: '#E11D48',
+          footerBg: '#360B18',
+          badge: '06 / 08 · Roster'
+        },
+        iconSVG: `<svg class="w-20 h-20 text-rose-600" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
+        stickers: [
+          { label: 'CLASSES', bg: '#FDA4AF', color: '#4C0519' },
+          { label: 'LEARNERS', bg: '#FDE047', color: '#422006' },
+          { label: 'ACTIVE', bg: '#A7F3D0', color: '#064E3B' },
+          { label: 'ROSTER', bg: '#C4B5FD', color: '#2E1065' }
+        ]
+      },
+      {
+        id: 'work',
+        shortTab: 'Student Work',
+        title: 'Student Work',
+        subtitle: 'Portfolio & Evidence',
+        description: 'Curated showcase of student projects, creative assignments, worksheets, and classroom artifacts demonstrating real progress and creativity.',
+        link: 'https://drive.google.com/drive/folders/1vfKBVABOVsKA54ihgXOd1OsUx1mkvpI-?usp=drive_link',
+        ctaText: 'Open Student Work',
+        theme: {
+          bgPrimary: '#FFFBEB',
+          bgSecondary: '#FDECC8',
+          accent: '#D97706',
+          footerBg: '#362004',
+          badge: '07 / 08 · Showcase'
+        },
+        iconSVG: `<svg class="w-20 h-20 text-amber-600" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>`,
+        stickers: [
+          { label: 'CREATIVE', bg: '#FDE047', color: '#422006' },
+          { label: 'GALLERY', bg: '#FDBA74', color: '#431407' },
+          { label: '★ BEST', bg: '#99F6E4', color: '#134E4A' },
+          { label: 'PROJECTS', bg: '#E9D5FF', color: '#581C87' }
+        ]
+      },
+      {
+        id: 'assessment',
+        shortTab: 'Assessment',
+        title: 'Assessment',
+        subtitle: 'PBD & Evaluation',
+        description: 'Classroom-Based Assessment (PBD), mastery records, diagnostic evaluations, and student progress reports compiled securely in Google Drive.',
+        link: 'https://drive.google.com/drive/folders/1Vd2vQ79Ut8os8kaEViyjGMO1aia5pAn-?usp=drive_link',
+        ctaText: 'Open Assessment Folder',
+        theme: {
+          bgPrimary: '#EEF2FF',
+          bgSecondary: '#D8E0FF',
+          accent: '#4F46E5',
+          footerBg: '#12133B',
+          badge: '08 / 08 · Evaluation'
+        },
+        iconSVG: `<svg class="w-20 h-20 text-indigo-600" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>`,
+        stickers: [
+          { label: 'PBD TP1-6', bg: '#C7D2FE', color: '#1E1B4B' },
+          { label: 'DATA', bg: '#A7F3D0', color: '#064E3B' },
+          { label: 'GROWTH', bg: '#FDE047', color: '#422006' },
+          { label: 'TRACKED', bg: '#FBCFE8', color: '#831843' }
+        ]
+      }
+    ];
+
+    let currentIndex = 0;
+    const total = ITEMS.length;
+
+    const track = document.getElementById('carouselTrack');
+    const tabNav = document.getElementById('tabNav');
+    const dotsWrap = document.getElementById('indicatorDots');
+    const stage = document.getElementById('carouselStage');
+    const schoolVectorBg = document.getElementById('schoolVectorBg');
+    const descPanel = document.getElementById('descPanel');
+    const descTitle = document.getElementById('descTitle');
+    const descText = document.getElementById('descText');
+    const ctaContainer = document.getElementById('ctaContainer');
+    const sectionBadge = document.getElementById('sectionBadge');
+    const metaTheme = document.getElementById('meta-theme-color');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    // Build Cards, Tabs & Dots
+    function initUI() {
+      ITEMS.forEach((item, i) => {
+        // Card
+        const card = document.createElement('div');
+        card.className = 'carousel-card';
+        card.dataset.index = i;
+
+        // 4 Die-cut Halftone Stickers
+        const stickersHTML = item.stickers.map((s, sIdx) => `
+          <div class="halftone-sticker sticker-${sIdx + 1}" style="background:${s.bg}; color:${s.color};">
+            <span>${s.label}</span>
+          </div>
+        `).join('');
+
+        // Card Inner Content
+        let innerHTML = '';
+        if (item.isProfile) {
+          innerHTML = `
+            <div class="teacher-sticker-wrap">
+              <img
+                src="./teacher.png"
+                alt="Mr. Dzul Hamizan"
+                class="teacher-sticker"
+                onerror="this.src='https://placehold.co/320x380/0071E3/FFFFFF?text=Mr.+Dzul'"
+              />
+            </div>
+            <div class="mt-4 text-center">
+              <h3 class="text-lg font-extrabold tracking-tight text-slate-900 leading-snug">Dzul Hamizan bin Mohamad Shadon</h3>
+              <p class="text-xs font-semibold text-slate-500 mt-1">SK Sungai Bayan, Mukah</p>
+            </div>
+          `;
+        } else {
+          innerHTML = `
+            <div class="w-32 h-32 rounded-[28px] flex items-center justify-center mb-5 shadow-inner border border-white"
+                 style="background: ${item.theme.bgSecondary};">
+              ${item.iconSVG}
+            </div>
+            <h3 class="text-2xl font-extrabold tracking-tight text-slate-900 text-center">${item.title}</h3>
+            <p class="text-xs font-semibold text-slate-500 mt-1 text-center">${item.subtitle}</p>
+          `;
+        }
+
+        card.innerHTML = stickersHTML + innerHTML;
+        card.addEventListener('click', () => {
+          if (currentIndex !== i) goTo(i);
+        });
+        track.appendChild(card);
+
+        // Liquid Glass Tab Pill
+        const tab = document.createElement('button');
+        tab.className = 'tab-pill';
+        tab.textContent = item.shortTab;
+        tab.addEventListener('click', () => goTo(i));
+        tabNav.appendChild(tab);
+
+        // Dot
+        const dot = document.createElement('button');
+        dot.className = 'h-1.5 rounded-full transition-all duration-300';
+        dot.setAttribute('aria-label', `Go to ${item.title}`);
+        dot.addEventListener('click', () => goTo(i));
+        dotsWrap.appendChild(dot);
+      });
+
+      updateCarousel();
+    }
+
+    function goTo(index) {
+      currentIndex = (index + total) % total;
+      updateCarousel();
+    }
+
+    function updateCarousel() {
+      const activeItem = ITEMS[currentIndex];
+
+      // 1. Update Theme CSS Variables
+      const root = document.documentElement;
+      root.style.setProperty('--bg-primary', activeItem.theme.bgPrimary);
+      root.style.setProperty('--bg-secondary', activeItem.theme.bgSecondary);
+      root.style.setProperty('--accent', activeItem.theme.accent);
+      root.style.setProperty('--footer-bg', activeItem.theme.footerBg);
+      metaTheme.setAttribute('content', activeItem.theme.footerBg);
+      sectionBadge.textContent = activeItem.theme.badge;
+
+      // 2. Toggle School Vector Art strictly for Teacher Profile
+      if (activeItem.isProfile) {
+        schoolVectorBg.classList.add('active');
+      } else {
+        schoolVectorBg.classList.remove('active');
+      }
+
+      // 3. Position cards in a smooth 3D revolving ring
+      const cards = track.querySelectorAll('.carousel-card');
+      cards.forEach((card, i) => {
+        let diff = i - currentIndex;
+        // Shortest circular path
+        if (diff > total / 2) diff -= total;
+        if (diff < -total / 2) diff += total;
+
+        const absDiff = Math.abs(diff);
+        card.classList.toggle('is-center', diff === 0);
+
+        if (diff === 0) {
+          card.style.transform = `translate3d(0px, 0px, 60px) scale(1) rotateY(0deg)`;
+          card.style.opacity = '1';
+          card.style.zIndex = '20';
+          card.style.filter = 'blur(0px)';
+        } else if (absDiff === 1) {
+          const x = diff * 215;
+          const rot = diff * -26;
+          card.style.transform = `translate3d(${x}px, 12px, -90px) scale(0.84) rotateY(${rot}deg)`;
+          card.style.opacity = '0.78';
+          card.style.zIndex = '10';
+          card.style.filter = 'blur(0.5px)';
+        } else if (absDiff === 2) {
+          const x = diff * 310;
+          const rot = diff * -38;
+          card.style.transform = `translate3d(${x}px, 24px, -210px) scale(0.68) rotateY(${rot}deg)`;
+          card.style.opacity = '0.32';
+          card.style.zIndex = '5';
+          card.style.filter = 'blur(2px)';
+        } else {
+          card.style.transform = `translate3d(${diff * 180}px, 30px, -320px) scale(0.5)`;
+          card.style.opacity = '0';
+          card.style.zIndex = '1';
+        }
+      });
+
+      // 4. Update Liquid Glass Tabs & Auto-scroll active tab into view
+      const tabs = tabNav.querySelectorAll('.tab-pill');
+      tabs.forEach((tab, i) => {
+        const isAct = i === currentIndex;
+        tab.classList.toggle('active', isAct);
+        if (isAct) {
+          tab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+
+      // 5. Update Indicator Dots
+      const dots = dotsWrap.querySelectorAll('button');
+      dots.forEach((dot, i) => {
+        if (i === currentIndex) {
+          dot.style.width = '22px';
+          dot.style.background = activeItem.theme.accent;
+          dot.style.opacity = '1';
+        } else {
+          dot.style.width = '6px';
+          dot.style.background = '#94A3B8';
+          dot.style.opacity = '0.45';
+        }
+      });
+
+      // 6. Update Description & CTA
+      descPanel.classList.remove('desc-fade');
+      void descPanel.offsetWidth; // trigger reflow
+      descTitle.textContent = activeItem.title;
+      descText.innerHTML = activeItem.description;
+
+      if (activeItem.link) {
+        ctaContainer.innerHTML = `
+          <a href="${activeItem.link}" target="_blank" rel="noopener noreferrer"
+             class="apple-btn inline-flex items-center gap-2 px-6 py-3 text-sm">
+            <span>${activeItem.ctaText}</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+            </svg>
+          </a>
+        `;
+      } else {
+        ctaContainer.innerHTML = `
+          <button onclick="showToast('S.K. Sg. Bayan, Mukah · School Code: YBA 3410')"
+                  class="apple-btn inline-flex items-center gap-2 px-6 py-3 text-sm">
+            <span>${activeItem.ctaText}</span>
+          </button>
+          <button onclick="goTo(1)"
+                  class="inline-flex items-center gap-1.5 px-5 py-3 text-sm font-semibold rounded-full bg-slate-900/5 hover:bg-slate-900/10 text-slate-800 transition">
+            Explore DSKP →
+          </button>
+        `;
+      }
+      descPanel.classList.add('desc-fade');
+    }
+
+    // Smooth Touch & Mouse Swipe Controls (NO auto-rotation)
+    let startX = 0;
+    let isDragging = false;
+
+    function handleStart(x) {
+      startX = x;
+      isDragging = true;
+    }
+
+    function handleEnd(x) {
+      if (!isDragging) return;
+      isDragging = false;
+      const diff = x - startX;
+      if (Math.abs(diff) > 42) {
+        if (diff < 0) goTo(currentIndex + 1);
+        else goTo(currentIndex - 1);
+      }
+    }
+
+    stage.addEventListener('touchstart', e => handleStart(e.touches[0].clientX), { passive: true });
+    stage.addEventListener('touchend', e => handleEnd(e.changedTouches[0].clientX), { passive: true });
+    stage.addEventListener('mousedown', e => handleStart(e.clientX));
+    window.addEventListener('mouseup', e => handleEnd(e.clientX));
+
+    // Keyboard arrow support
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') goTo(currentIndex + 1);
+      if (e.key === 'ArrowLeft') goTo(currentIndex - 1);
+    });
+
+    // Register Service Worker for PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Custom PWA Install Prompt
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.classList.remove('hidden');
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        installBtn.classList.add('hidden');
+        showToast('App installed successfully!');
+      }
+      deferredPrompt = null;
+    });
+
+    window.addEventListener('DOMContentLoaded', initUI);
+  </script>
+</body>
+</html>
